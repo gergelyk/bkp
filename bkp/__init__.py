@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 import click
+from click.core import ParameterSource
 import inspect
 from pathlib import Path
 from types import SimpleNamespace
@@ -16,7 +17,9 @@ def check_invalid_options(command, params, kwargs):
     cmd_args = inspect.getfullargspec(command).args
 
     all_options = filter(lambda p: isinstance(p, click.core.Option), params)
-    provided_options = list(p.name for p in all_options if p.default != kwargs.get(p.name, p.default))
+    ctx = click.get_current_context()
+    provided_options = list(p.name for p in all_options
+                            if ctx.get_parameter_source(p.name) is ParameterSource.COMMANDLINE)
     if cmd_name in provided_options:
         provided_options.remove(cmd_name)
 
